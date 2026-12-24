@@ -1,0 +1,90 @@
+
+{
+  "info": {
+    "name": "VolunteerHub API - E3 Lab 3",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Health",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "X-Request-Id",
+            "value": "E3-POSTMAN-HEALTH-001"
+          }
+        ],
+        "url": "{{baseUrl}}/health"
+      }
+    },
+    {
+      "name": "Xem hoạt động A001",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "X-Request-Id",
+            "value": "E3-POSTMAN-GET-001"
+          }
+        ],
+        "url": "{{baseUrl}}/v1/activities/{{activityId}}"
+      }
+    },
+    {
+      "name": "Tạo hoạt động",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Request-Id",
+            "value": "E3-POSTMAN-CREATE-001"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Hoạt động tình nguyện mới\",\n  \"location\": \"Hà Nội\",\n  \"startDate\": \"2026-12-27\",\n  \"capacity\": 30\n}"
+        },
+        "url": "{{baseUrl}}/v1/activities"
+      }
+    },
+    {
+      "name": "Tạo hoạt động thiếu title (400)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Request-Id",
+            "value": "E3-POSTMAN-ERROR-400"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"startDate\": \"2026-12-27\",\n  \"capacity\": 30\n}"
+        },
+        "url": "{{baseUrl}}/v1/activities"
+      }
+    },
+    {
+      "name": "Hoạt động không tồn tại (404)",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "X-Request-Id",
+            "value": "E3-POSTMAN-ERROR-404"
+          }
+        ],
+        "url": "{{baseUrl}}/v1/activities/A999"
+      }
+    }
+  ]
+}

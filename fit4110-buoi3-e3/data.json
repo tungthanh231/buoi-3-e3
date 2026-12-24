@@ -1,0 +1,32 @@
+{
+    "activities": {
+        "A001": {
+            "id": "A001",
+            "title": "Dọn rác bờ hồ",
+            "location": "Hồ Tây, Hà Nội",
+            "startDate": "2026-12-27",
+            "capacity": 3,
+            "status": "open"
+        }
+    },
+    "registrations": {
+        "R002": {
+            "id": "R002",
+            "activityId": "A001",
+            "email": "tung@example.com",
+            "status": "confirmed"
+        },
+        "R003": {
+            "id": "R003",
+            "activityId": "A001",
+            "email": "test@example.com",
+            "status": "confirmed"
+        },
+        "R004": {
+            "id": "R004",
+            "activityId": "A001",
+            "email": "hieu@example.com",
+            "status": "confirmed"
+        }
+    }
+}

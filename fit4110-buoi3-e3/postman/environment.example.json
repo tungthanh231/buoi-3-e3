@@ -1,0 +1,26 @@
+
+{
+  "name": "VolunteerHub E3 Lab 3",
+  "values": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:8003",
+      "enabled": true
+    },
+    {
+      "key": "radminUrl",
+      "value": "http://26.111.78.112:8003",
+      "enabled": true
+    },
+    {
+      "key": "activityId",
+      "value": "A001",
+      "enabled": true
+    },
+    {
+      "key": "requestId",
+      "value": "E3-POSTMAN-001",
+      "enabled": true
+    }
+  ]
+}

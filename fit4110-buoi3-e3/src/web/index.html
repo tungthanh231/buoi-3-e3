@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>VolunteerHub E3</title>
+  <style>
+    * { box-sizing: border-box }
+    body { margin: 0; background: #f1f5f9; color: #183047; font: 16px/1.5 system-ui, sans-serif }
+    main { max-width: 900px; margin: 32px auto; padding: 0 18px }
+    section { background: white; border: 1px solid #d7e1ea; border-radius: 12px; padding: 22px; margin: 18px 0 }
+    h1, h2 { line-height: 1.25; margin: 0 0 14px }
+    header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px }
+    label { display: grid; gap: 5px; margin: 10px 0 }
+    input, button { font: inherit; border-radius: 7px; padding: 9px 12px }
+    input { border: 1px solid #9aafbf; width: 100% }
+    button { border: 0; background: #1755bf; color: white; cursor: pointer }
+    button:disabled { opacity: .6; cursor: wait }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(190px,1fr)); gap: 12px }
+    .muted { color: #526879; font-size: .92rem }
+    .error { color: #a12622 }
+    pre { white-space: pre-wrap; overflow-wrap: anywhere; background: #eef3f7; padding: 12px; border-radius: 7px }
+    li { margin: 8px 0 }
+  </style>
+</head>
+<body>
+<main>
+  <header><h1>VolunteerHub – Hoạt động tình nguyện</h1><span id="health" role="status">Đang kiểm tra /health</span></header>
+  <section>
+    <h2>Tạo hoạt động</h2>
+    <p class="muted">POST /v1/activities</p>
+    <form id="create">
+      <label>Tên hoạt động <input name="title" required maxlength="200"></label>
+      <div class="grid">
+        <label>Địa điểm <input name="location"></label>
+        <label>Ngày bắt đầu <input name="startDate" type="date" required></label>
+        <label>Số chỗ <input name="capacity" type="number" min="1" step="1" required></label>
+      </div>
+      <button type="submit">Tạo hoạt động</button>
+    </form>
+    <p id="message" role="status"></p>
+  </section>
+  <section>
+    <h2>Hoạt động vừa tạo trong phiên</h2>
+    <p class="muted">Chọn hoạt động để gọi GET /v1/activities/{activityId}.</p>
+    <ul id="items"><li id="empty">Chưa có hoạt động trong phiên này.</li></ul>
+    <form id="lookup">
+      <label>Tra cứu theo ID <input name="id" placeholder="A001" required></label>
+      <button type="submit">Xem chi tiết</button>
+    </form>
+    <pre id="detail" role="status">Chưa chọn hoạt động.</pre>
+  </section>
+</main>
+<script>
+const message = document.querySelector('#message');
+async function call(path, options) {
+  const response = await fetch(path, options);
+  const body = await response.json();
+  if (!response.ok) throw new Error(response.status + ' · ' + (body.message || 'Có lỗi'));
+  return body;
+}
+async function show(id) {
+  const detail = document.querySelector('#detail');
+  detail.textContent = 'Đang tải…';
+  try { detail.textContent = JSON.stringify(await call('/v1/activities/' + encodeURIComponent(id)), null, 2); }
+  catch (error) { detail.textContent = error.message; }
+}
+document.querySelector('#create').addEventListener('submit', async event => {
+  event.preventDefault();
+  const form = event.currentTarget;
+  const button = form.querySelector('button');
+  const data = Object.fromEntries(new FormData(form));
+  data.capacity = Number(data.capacity);
+  if (!data.location) delete data.location;
+  button.disabled = true;
+  message.textContent = 'Đang tạo…';
+  message.className = '';
+  try {
+    const activity = await call('/v1/activities', {
+      method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(data)
+    });
+    message.textContent = 'Đã tạo ' + activity.id;
+    document.querySelector('#empty')?.remove();
+    const item = document.createElement('li');
+    const link = document.createElement('button');
+    link.type = 'button';
+    link.textContent = activity.id + ' – ' + activity.title;
+    link.addEventListener('click', () => show(activity.id));
+    item.append(link);
+    document.querySelector('#items').append(item);
+    await show(activity.id);
+    form.reset();
+  } catch (error) {
+    message.className = 'error';
+    message.textContent = error.message;
+  } finally { button.disabled = false; }
+});
+document.querySelector('#lookup').addEventListener('submit', event => {
+  event.preventDefault();
+  show(new FormData(event.currentTarget).get('id').trim());
+});
+call('/health').then(() => document.querySelector('#health').textContent = '● Kết nối tốt')
+  .catch(() => document.querySelector('#health').textContent = 'Không kết nối được');
+</script>
+</body>
+</html>

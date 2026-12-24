@@ -1,0 +1,5 @@
+{"requestId": "e3-local-health", "method": "GET", "path": "/health", "status": 200}
+{"requestId": "e3-local-create", "method": "POST", "path": "/v1/activities", "status": 201}
+{"requestId": "e3-local-get", "method": "GET", "path": "/v1/activities/A001", "status": 200}
+{"requestId": "e3-local-invalid", "method": "POST", "path": "/v1/activities", "status": 400}
+{"requestId": "e3-local-missing", "method": "GET", "path": "/v1/activities/A999", "status": 404}

@@ -1,0 +1,61 @@
+[
+  {
+    "method": "GET",
+    "url": "http://127.0.0.1:58304/health",
+    "requestId": "e3-local-health",
+    "status": 200,
+    "body": {
+      "status": "ok",
+      "service": "volunteerhub-api",
+      "version": "1.0.0"
+    }
+  },
+  {
+    "method": "POST",
+    "url": "http://127.0.0.1:58304/v1/activities",
+    "requestId": "e3-local-create",
+    "status": 201,
+    "body": {
+      "id": "A001",
+      "title": "Dọn rác bờ hồ",
+      "startDate": "2026-12-27",
+      "capacity": 30,
+      "status": "open",
+      "location": "Hồ Tây, Hà Nội"
+    }
+  },
+  {
+    "method": "GET",
+    "url": "http://127.0.0.1:58304/v1/activities/A001",
+    "requestId": "e3-local-get",
+    "status": 200,
+    "body": {
+      "id": "A001",
+      "title": "Dọn rác bờ hồ",
+      "startDate": "2026-12-27",
+      "capacity": 30,
+      "status": "open",
+      "location": "Hồ Tây, Hà Nội"
+    }
+  },
+  {
+    "method": "POST",
+    "url": "http://127.0.0.1:58304/v1/activities",
+    "requestId": "e3-local-invalid",
+    "status": 400,
+    "body": {
+      "code": "VALIDATION_ERROR",
+      "message": "title là bắt buộc, dài từ 1 đến 200 ký tự"
+    }
+  },
+  {
+    "method": "GET",
+    "url": "http://127.0.0.1:58304/v1/activities/A999",
+    "requestId": "e3-local-missing",
+    "status": 404,
+    "body": {
+      "code": "ACTIVITY_NOT_FOUND",
+      "message": "Không có hoạt động với id A999"
+    }
+  }
+]

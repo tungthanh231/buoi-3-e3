@@ -1,0 +1,463 @@
+
+openapi: 3.0.3
+
+info:
+  title: VolunteerHub API
+  description: >
+    Hợp đồng API quản lý hoạt động tình nguyện và đăng ký tham gia
+    của nhóm E3 - học phần FIT4110.
+  version: 1.0.0
+
+servers:
+  - url: http://26.111.78.112:8003
+    description: API nhóm E3 qua Radmin VPN
+  - url: http://127.0.0.1:8003
+    description: API chạy trên máy chủ cục bộ
+
+tags:
+  - name: Health
+    description: Kiểm tra trạng thái dịch vụ
+  - name: Activities
+    description: Quản lý hoạt động tình nguyện
+  - name: Registrations
+    description: Quản lý đăng ký tham gia
+
+paths:
+
+  /health:
+    get:
+      tags:
+        - Health
+      summary: Kiểm tra dịch vụ còn hoạt động
+      operationId: health
+      responses:
+        "200":
+          description: Dịch vụ hoạt động
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Health"
+              example:
+                status: ok
+                service: volunteerhub-api
+                version: 1.0.0
+
+  /v1/activities:
+    post:
+      tags:
+        - Activities
+      summary: Tạo hoạt động tình nguyện mới
+      operationId: createActivity
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ActivityCreate"
+            example:
+              title: Dọn rác bờ hồ
+              location: Hồ Tây, Hà Nội
+              startDate: "2026-12-27"
+              capacity: 30
+      responses:
+        "201":
+          description: Tạo hoạt động thành công
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Activity"
+              example:
+                id: A001
+                title: Dọn rác bờ hồ
+                location: Hồ Tây, Hà Nội
+                startDate: "2026-12-27"
+                capacity: 30
+                status: open
+        "400":
+          description: Dữ liệu không hợp lệ
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                code: VALIDATION_ERROR
+                message: title là bắt buộc
+
+  /v1/activities/{activityId}:
+    get:
+      tags:
+        - Activities
+      summary: Xem chi tiết một hoạt động
+      operationId: getActivity
+      parameters:
+        - $ref: "#/components/parameters/ActivityId"
+      responses:
+        "200":
+          description: Lấy thông tin hoạt động thành công
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Activity"
+        "404":
+          description: Không tìm thấy hoạt động
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                code: ACTIVITY_NOT_FOUND
+                message: Không có hoạt động với id A999
+
+  /v1/activities/{activityId}/availability:
+    get:
+      tags:
+        - Activities
+      summary: Kiểm tra số chỗ còn trống
+      operationId: getActivityAvailability
+      parameters:
+        - $ref: "#/components/parameters/ActivityId"
+      responses:
+        "200":
+          description: Lấy thông tin sức chứa thành công
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Availability"
+              example:
+                activityId: A001
+                capacity: 30
+                registered: 10
+                remaining: 20
+                isFull: false
+        "404":
+          description: Không tìm thấy hoạt động
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+
+  /v1/activities/{activityId}/registrations:
+    post:
+      tags:
+        - Registrations
+      summary: Đăng ký tham gia hoạt động
+      operationId: createRegistration
+      description: >
+        Người tham gia đăng ký bằng email. Mỗi email chỉ được
+        đăng ký một lần cho cùng một hoạt động nếu đăng ký trước
+        đó vẫn đang ở trạng thái confirmed.
+      parameters:
+        - $ref: "#/components/parameters/ActivityId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RegistrationCreate"
+            example:
+              email: tien@example.com
+      responses:
+        "201":
+          description: Đăng ký tham gia thành công
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Registration"
+              example:
+                id: R001
+                activityId: A001
+                email: tien@example.com
+                status: confirmed
+        "400":
+          description: Dữ liệu không hợp lệ
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "404":
+          description: Không tìm thấy hoạt động
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "409":
+          description: Đăng ký trùng hoặc hoạt động đã hết chỗ
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              examples:
+                duplicate:
+                  summary: Email đã đăng ký
+                  value:
+                    code: DUPLICATE_REGISTRATION
+                    message: Email này đã đăng ký hoạt động
+                full:
+                  summary: Hoạt động hết chỗ
+                  value:
+                    code: ACTIVITY_FULL
+                    message: Hoạt động đã hết chỗ
+
+    get:
+      tags:
+        - Registrations
+      summary: Xem danh sách đăng ký của hoạt động
+      operationId: listRegistrations
+      parameters:
+        - $ref: "#/components/parameters/ActivityId"
+      responses:
+        "200":
+          description: Danh sách đăng ký
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RegistrationList"
+        "404":
+          description: Không tìm thấy hoạt động
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+
+  /v1/registrations/{registrationId}:
+    get:
+      tags:
+        - Registrations
+      summary: Xem chi tiết một đăng ký
+      operationId: getRegistration
+      parameters:
+        - $ref: "#/components/parameters/RegistrationId"
+      responses:
+        "200":
+          description: Lấy thông tin đăng ký thành công
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Registration"
+        "404":
+          description: Không tìm thấy đăng ký
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+
+    delete:
+      tags:
+        - Registrations
+      summary: Hủy đăng ký tham gia hoạt động
+      operationId: cancelRegistration
+      parameters:
+        - $ref: "#/components/parameters/RegistrationId"
+      responses:
+        "200":
+          description: Hủy đăng ký thành công
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Registration"
+              example:
+                id: R001
+                activityId: A001
+                email: tien@example.com
+                status: cancelled
+        "404":
+          description: Không tìm thấy đăng ký
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "409":
+          description: Đăng ký đã được hủy trước đó
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+
+components:
+
+  parameters:
+    ActivityId:
+      name: activityId
+      in: path
+      required: true
+      description: Mã hoạt động tình nguyện
+      schema:
+        type: string
+        example: A001
+
+    RegistrationId:
+      name: registrationId
+      in: path
+      required: true
+      description: Mã đăng ký tham gia
+      schema:
+        type: string
+        example: R001
+
+  schemas:
+
+    ActivityCreate:
+      type: object
+      required:
+        - title
+        - startDate
+        - capacity
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 200
+          example: Dọn rác bờ hồ
+        location:
+          type: string
+          example: Hồ Tây, Hà Nội
+        startDate:
+          type: string
+          format: date
+          example: "2026-12-27"
+        capacity:
+          type: integer
+          minimum: 1
+          example: 30
+
+    Activity:
+      type: object
+      required:
+        - id
+        - title
+        - startDate
+        - capacity
+        - status
+      properties:
+        id:
+          type: string
+          example: A001
+        title:
+          type: string
+          example: Dọn rác bờ hồ
+        location:
+          type: string
+          example: Hồ Tây, Hà Nội
+        startDate:
+          type: string
+          format: date
+          example: "2026-12-27"
+        capacity:
+          type: integer
+          minimum: 1
+          example: 30
+        status:
+          type: string
+          enum:
+            - open
+            - full
+            - closed
+          example: open
+
+    Availability:
+      type: object
+      required:
+        - activityId
+        - capacity
+        - registered
+        - remaining
+        - isFull
+      properties:
+        activityId:
+          type: string
+          example: A001
+        capacity:
+          type: integer
+          example: 30
+        registered:
+          type: integer
+          example: 10
+        remaining:
+          type: integer
+          example: 20
+        isFull:
+          type: boolean
+          example: false
+
+    RegistrationCreate:
+      type: object
+      required:
+        - email
+      properties:
+        email:
+          type: string
+          format: email
+          example: tien@example.com
+
+    Registration:
+      type: object
+      required:
+        - id
+        - activityId
+        - email
+        - status
+      properties:
+        id:
+          type: string
+          example: R001
+        activityId:
+          type: string
+          example: A001
+        email:
+          type: string
+          format: email
+          example: tien@example.com
+        status:
+          type: string
+          enum:
+            - confirmed
+            - cancelled
+          example: confirmed
+
+    RegistrationList:
+      type: object
+      required:
+        - activityId
+        - total
+        - registrations
+      properties:
+        activityId:
+          type: string
+          example: A001
+        total:
+          type: integer
+          example: 1
+        registrations:
+          type: array
+          items:
+            $ref: "#/components/schemas/Registration"
+
+    Error:
+      type: object
+      required:
+        - code
+        - message
+      properties:
+        code:
+          type: string
+          example: VALIDATION_ERROR
+        message:
+          type: string
+          example: Dữ liệu không hợp lệ
+
+    Health:
+      type: object
+      required:
+        - status
+      properties:
+        status:
+          type: string
+          enum:
+            - ok
+          example: ok
+        service:
+          type: string
+          example: volunteerhub-api
+        version:
+          type: string
+          example: 1.0.0
